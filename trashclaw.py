@@ -159,6 +159,44 @@ TOOLS = [
     {
         "type": "function",
         "function": {
+            "name": "git_status",
+            "description": "Show the current git repository state, including staged and unstaged files.",
+            "parameters": {
+                "type": "object",
+                "properties": {},
+                "required": []
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "git_diff",
+            "description": "Show the git diff of staged and unstaged changes to review before committing.",
+            "parameters": {
+                "type": "object",
+                "properties": {},
+                "required": []
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "git_commit",
+            "description": "Commit all current changes with a given message. Automatically stages all tracked modifications.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "message": {"type": "string", "description": "The commit message"}
+                },
+                "required": ["message"]
+            }
+        }
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "think",
             "description": "Use this tool to think through a problem step by step before acting. No side effects.",
             "parameters": {
@@ -438,6 +476,16 @@ def tool_fetch_url(url: str) -> str:
         return f"Error fetching {url}: {str(e)}"
 
 
+def tool_git_status() -> str:
+    return tool_run_command("git status", timeout=10)
+
+def tool_git_diff() -> str:
+    return tool_run_command("git diff && echo '--- STAGED ---' && git diff --staged", timeout=10)
+
+def tool_git_commit(message: str) -> str:
+    return tool_run_command(f'git add -A && git commit -m "{message}"', timeout=15)
+
+
 def tool_think(thought: str) -> str:
     return f"[Thought recorded, no side effects]"
 
@@ -452,6 +500,9 @@ TOOL_DISPATCH = {
     "find_files": lambda args: tool_find_files(args["pattern"], args.get("path")),
     "list_dir": lambda args: tool_list_dir(args.get("path")),
     "fetch_url": lambda args: tool_fetch_url(args["url"]),
+    "git_status": lambda args: tool_git_status(),
+    "git_diff": lambda args: tool_git_diff(),
+    "git_commit": lambda args: tool_git_commit(args["message"]),
     "think": lambda args: tool_think(args["thought"]),
 }
 
